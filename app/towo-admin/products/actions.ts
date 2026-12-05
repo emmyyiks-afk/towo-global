@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getPrisma } from "@/lib/db";
-import { saveUploadedImage, slugify } from "@/lib/upload";
+import { slugify } from "@/lib/upload"; // We don't need saveUploadedImage anymore
 
 export async function createProduct(formData: FormData) {
   const db = await getPrisma();
@@ -17,11 +17,9 @@ export async function createProduct(formData: FormData) {
   const clash = await db.product.findUnique({ where: { slug } });
   if (clash) throw new Error(`Product "${slug}" already exists`);
 
-  const files = formData.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
-  const imagePaths: string[] = [];
-  for (let i = 0; i < files.length; i++) {
-    imagePaths.push(await saveUploadedImage(files[i], `products/${slug}`, i));
-  }
+  // GET IMAGE URLS FROM THE HIDDEN INPUT (UploadThing URLs)
+  const imagesJson = String(formData.get("images") ?? "[]");
+  const imagePaths = JSON.parse(imagesJson) as string[];
 
   const features = String(formData.get("features") ?? "")
     .split("\n").map((s) => s.trim()).filter(Boolean);
@@ -39,7 +37,7 @@ export async function createProduct(formData: FormData) {
       inStock: formData.get("inStock") === "on",
       featured: formData.get("featured") === "on",
       imageUrl: imagePaths[0] ?? null,
-      images: JSON.stringify(imagePaths),
+      images: JSON.stringify(imagePaths), 
       features: JSON.stringify(features),
     },
   });
