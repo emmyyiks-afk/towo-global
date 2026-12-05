@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") 
+}
+
+model Car {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  make        String
+  name        String
+  year        Int
+  price       Int
+  mileage     Int
+  engine      String   @default("")
+  body        String   @default("")
+  color       String   @default("")
+  condition   String   @default("Foreign used")
+  gearbox     String   @default("Automatic")
+  regPlate    String   @default("")
+  ulez        Boolean  @default(true)
+  description String   @default("")
+  imageUrl    String?
+  images      String   @default("[]")
+  features    String   @default("[]")
+  sold        Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  category    String
+  subcategory String   @default("")
+  price       Int
+  oldPrice    Int?     @default(0)
+  description String   @default("")
+  material    String   @default("")
+  dimensions  String   @default("")
+  color       String   @default("")
+  icon        String   @default("bed")
+  imageUrl    String?
+  images      String   @default("[]")
+  features    String   @default("[]")
+  inStock     Boolean  @default(true)
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
