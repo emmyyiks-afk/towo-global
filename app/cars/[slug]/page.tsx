@@ -24,8 +24,10 @@ export default async function CarPage({ params }: Props) {
   const similar = (await getCars()).filter((c) => c.slug !== car.slug).slice(0, 3);
   const btn = "block rounded-lg px-4 py-3.5 text-center font-semibold";
   
-  // Parse features
-  const features = safeJsonParse<string[]>(car.features, []);
+  // Parse features and images (cast because getCar's return type omits them)
+  const extra = car as typeof car & { features?: string | null; images?: string | null };
+  const features = safeJsonParse<string[]>(extra.features, []);
+  const images = safeJsonParse<string[]>(extra.images, []);
 
   return (
     <div className="mx-auto max-w-[1180px] px-5 pb-14">
@@ -37,10 +39,7 @@ export default async function CarPage({ params }: Props) {
         
         {/* --- LEFT SIDE: INTERACTIVE PHOTO GALLERY --- */}
         <div className="space-y-3">
-          <ImageGallery 
-            images={safeJsonParse<string[]>(car.images, [])} 
-            title={title} 
-          />
+          <ImageGallery images={images} title={title} />
         </div>
 
         {/* --- RIGHT SIDE: DETAILS & CTA --- */}
